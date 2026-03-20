@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Field Worker Dashboard - Civic Eye">
+    <title>Worker Dashboard - Civic Eye</title>
+    <script>
+        // IMMEDIATE AUTH CHECK
+        if (localStorage.getItem('userType') !== 'labour') {
+            window.location.replace('login.html');
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar" style="background: #111827;">
+            <div class="sidebar-header">
+                <a href="#" class="sidebar-brand">
+                    <div class="sidebar-brand-icon" style="background: var(--success);">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    Civic Eye
+                </a>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="sidebar-nav-item active" data-view="tasks">
+                    <i class="fas fa-tasks"></i>
+                    My Assignments
+                </a>
+                <a href="#" class="sidebar-nav-item" data-view="profile">
+                    <i class="fas fa-user-circle"></i>
+                    My Profile
+                </a>
+            </nav>
+            <div style="position: absolute; bottom: 1rem; left: 0; right: 0; padding: 0 1.5rem;">
+                <div
+                    style="display: flex; align-items: center; gap: 0.75rem; color: rgba(255,255,255,0.7); font-size: 0.875rem;">
+                    <div class="user-avatar" id="workerAvatar"
+                        style="width: 36px; height: 36px; background: var(--success);">W</div>
+                    <div>
+                        <div id="workerName" style="font-weight: 500; color: white;">Worker</div>
+                        <small id="workerDept">Field Staff</small>
+                    </div>
+                </div>
+                <button class="btn btn-secondary btn-sm"
+                    style="width: 100%; margin-top: 1rem; border-color: rgba(255,255,255,0.2); background: transparent; color: white;"
+                    onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div id="tasksView" class="view-content">
+                <div class="page-header">
+                    <h1>My Assignments</h1>
+                    <p>Issues assigned to you for resolution</p>
+                </div>
+
+                <!-- Stats Overview -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-card-icon primary">
+                            <i class="fas fa-briefcase"></i>
+                        </div>
+                        <div class="stat-card-info">
+                            <h3 id="assignedCount">-</h3>
+                            <p>To Do</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-icon danger">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-card-info">
+                            <h3 id="overdueCount">-</h3>
+                            <p>Overdue</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-icon success">
+                            <h3 id="completedCount">-</h3>
+                            <p>Resolved by me</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"
+                        style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3>Active Tasks</h3>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button class="btn btn-sm btn-secondary" onclick="loadAssignments()">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body" id="tasksList" style="padding: 0;">
+                        <div class="text-center" style="padding: 3rem;">
+                            <div class="spinner" style="margin: 0 auto;"></div>
+                            <p style="margin-top: 1rem; color: var(--gray-500);">Loading your tasks...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Complete Work Modal -->
+    <div class="modal-overlay" id="completeModal">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-check-circle"></i> Complete Assignment</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="taskSummary"
+                    style="margin-bottom: 1.5rem; padding: 1rem; background: var(--gray-50); border-radius: 8px;">
+                    <!-- Filled dynamically -->
+                </div>
+
+                <form id="completeForm">
+                    <input type="hidden" id="taskComplaintId">
+
+                    <div class="form-group">
+                        <label class="form-label">Upload Evidence (After Fix Photo)</label>
+                        <div class="file-upload" id="afterImageZone"
+                            onclick="document.getElementById('afterImage').click()">
+                            <input type="file" id="afterImage" accept="image/*" onchange="handleFileSelect(this)">
+                            <div id="uploadPlaceholder">
+                                <i class="fas fa-camera file-upload-icon"></i>
+                                <p class="file-upload-text">Click to capture or upload photo</p>
+                            </div>
+                            <div id="imagePreview" style="display: none;">
+                                <img id="previewImg" src="#" alt="Preview"
+                                    style="max-height: 200px; border-radius: 8px;">
+                                <p style="margin-top: 0.5rem; color: var(--primary); font-weight: 500;">Click to change
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Completion Notes</label>
+                        <textarea id="completionNotes" class="form-textarea"
+                            placeholder="Describe the work done (e.g. Cleared drainage at main junction, patched 2 potholes...)"></textarea>
+                    </div>
+
+                    <div id="locationStatus" class="alert alert-info" style="font-size: 0.75rem;">
+                        <i class="fas fa-location-arrow alert-icon"></i>
+                        <span>GPS coordinates will be automatically attached to confirm your presence at the
+                            site.</span>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" style="background: var(--success);" id="submitCompleteBtn"
+                    onclick="submitWork()">
+                    <i class="fas fa-paper-plane"></i> Submit Proof
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/utils.js"></script>
+    <script>
+        // Global state
+        const currentUser = JSON.parse(localStorage.getItem('user'));
+        let selectedComplaint = null;
+        let currentPosition = null;
+
+        // Initialize display
+        if (currentUser) {
+            document.getElementById('workerName').textContent = currentUser.name;
+            document.getElementById('workerDept').textContent = currentUser.department || 'Field Staff';
+            document.getElementById('workerAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+        }
+
+        loadAssignments();
+        requestLocation();
+
+        async function requestLocation() {
+            try {
+                currentPosition = await getCurrentLocation();
+                console.log('Location acquired:', currentPosition);
+            } catch (e) {
+                console.warn('Location access denied or failed:', e);
+            }
+        }
+
+        async function loadAssignments() {
+            try {
+                const { response, data } = await apiRequest('/api/labour/my-assignments');
+
+                if (response.ok) {
+                    const tasks = data.assignments;
+                    updateStats(tasks);
+                    renderTasks(tasks);
+                } else {
+                    showToast('Failed to load assignments', 'danger');
+                }
+            } catch (error) {
+                console.error('API Error:', error);
+            }
+        }
+
+        function updateStats(tasks) {
+            const assigned = tasks.filter(t => t.status === 'Assigned' || t.status === 'Rework Required').length;
+            const completed = tasks.filter(t => t.status !== 'Assigned' && t.status !== 'Rework Required').length;
+            const overdue = tasks.filter(t => t.is_overdue).length;
+
+            document.getElementById('assignedCount').textContent = assigned;
+            document.getElementById('overdueCount').textContent = overdue;
+            document.getElementById('completedCount').textContent = completed;
+        }
+
+        function renderTasks(tasks) {
+            const container = document.getElementById('tasksList');
+
+            if (tasks.length === 0) {
+                container.innerHTML = `
+                    <div style="padding: 4rem; text-align: center; color: var(--gray-400);">
+                        <i class="fas fa-clipboard-check" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                        <p>No tasks assigned yet. Take a break!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = tasks.map(t => `
+                <div style="padding: 1.25rem; border-bottom: 1px solid var(--gray-100); display: flex; justify-content: space-between; align-items: center; ${t.is_overdue ? 'background: #fffafa;' : ''}">
+                    <div style="display: flex; gap: 1.25rem; align-items: center;">
+                        <div style="width: 48px; height: 48px; border-radius: 12px; background: var(--gray-100); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; color: var(--primary);">
+                            <i class="${getCategoryIcon(t.category)}"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600; color: var(--gray-900);">${t.category} #${t.id}</div>
+                            <div style="font-size: 0.875rem; color: var(--gray-600); margin-top: 0.25rem;">
+                                <i class="fas fa-map-marker-alt"></i> ${t.location_type}
+                            </div>
+                            <div style="font-size: 0.75rem; color: ${t.is_overdue ? 'var(--danger)' : 'var(--gray-500)'}; margin-top: 0.25rem;">
+                                <i class="fas fa-calendar-alt"></i> Deadline: ${formatDate(t.deadline)} 
+                                ${t.is_overdue ? '<strong style="margin-left: 0.5rem;">[OVERDUE]</strong>' : ''}
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <span class="badge ${getStatusBadgeClass(t.status)}">${t.status}</span>
+                        ${['Assigned', 'Rework Required'].includes(t.status) ?
+                    `<button class="btn btn-primary" style="background: var(--success);" onclick="openCompleteModal(${t.id})">
+                                <i class="fas fa-check"></i> Finish
+                            </button>` :
+                    `<button class="btn btn-secondary btn-sm" disabled>Submitted</button>`
+                }
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function openCompleteModal(id) {
+            try {
+                const { response, data } = await apiRequest(`/api/labour/complaint/${id}`);
+                if (response.ok) {
+                    selectedComplaint = data.complaint;
+                    document.getElementById('taskComplaintId').value = id;
+                    document.getElementById('taskSummary').innerHTML = `
+                        <div style="font-weight: 600; margin-bottom: 0.5rem; color: var(--gray-900);">Task Details:</div>
+                        <p style="font-size: 0.875rem; margin: 0; color: var(--gray-700);">${selectedComplaint.description}</p>
+                        <div style="margin-top: 1rem; display: flex; align-items: center; gap: 1rem;">
+                            ${selectedComplaint.file_path ? `<a href="${API_BASE_URL}/${selectedComplaint.file_path}" target="_blank" style="font-size: 0.75rem; color: var(--primary); text-decoration: underline;"><i class="fas fa-image"></i> View Reported Photo</a>` : ''}
+                            <span style="font-size: 0.75rem; color: var(--gray-500);"><i class="fas fa-map-pin"></i> ${selectedComplaint.location_type}</span>
+                        </div>
+                    `;
+
+                    // Reset form
+                    document.getElementById('afterImage').value = '';
+                    document.getElementById('completionNotes').value = '';
+                    document.getElementById('uploadPlaceholder').style.display = 'block';
+                    document.getElementById('imagePreview').style.display = 'none';
+
+                    document.getElementById('completeModal').classList.add('active');
+
+                    // Refresh location
+                    await requestLocation();
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('completeModal').classList.remove('active');
+        }
+
+        function handleFileSelect(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    document.getElementById('previewImg').src = e.target.result;
+                    document.getElementById('uploadPlaceholder').style.display = 'none';
+                    document.getElementById('imagePreview').style.display = 'block';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        async function submitWork() {
+            const complaintId = document.getElementById('taskComplaintId').value;
+            const fileInput = document.getElementById('afterImage');
+            const notes = document.getElementById('completionNotes').value;
+            const btn = document.getElementById('submitCompleteBtn');
+
+            if (!fileInput.files[0]) {
+                showToast('Please upload a photo of the completed work', 'warning');
+                return;
+            }
+
+            if (!notes) {
+                showToast('Please provide brief completion notes', 'warning');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+
+            const formData = new FormData();
+            formData.append('complaint_id', complaintId);
+            formData.append('after_image', fileInput.files[0]);
+            formData.append('notes', notes);
+
+            if (currentPosition) {
+                formData.append('latitude', currentPosition.latitude);
+                formData.append('longitude', currentPosition.longitude);
+            }
+
+            try {
+                const { response, data } = await apiRequest('/api/labour/complete-work', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    showToast('Work submitted for verification!', 'success');
+                    closeModal();
+                    loadAssignments();
+                } else {
+                    showToast(data.error || 'Submission failed', 'danger');
+                }
+            } catch (error) {
+                showToast('Connection error', 'danger');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Proof';
+            }
+        }
+
+        // Close modals on outside click
+        document.querySelectorAll('.modal-overlay').forEach(modal => {
+            modal.addEventListener('click', function (e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

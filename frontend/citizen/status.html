@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Track your complaint status - Civic Eye">
+    <title>My Complaints - Civic Eye</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="../index.html" class="navbar-brand">
+                <div class="navbar-brand-icon">
+                    <i class="fas fa-eye"></i>
+                </div>
+                Civic Eye
+            </a>
+            <ul class="navbar-nav">
+                <li><a href="dashboard.html" class="nav-link">New Complaint</a></li>
+                <li><a href="status.html" class="nav-link active">My Complaints</a></li>
+            </ul>
+            <div class="navbar-user">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <span id="userName">User</span>
+                <button class="btn btn-sm btn-secondary" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container" style="padding: 2rem 1.5rem;">
+        <div class="page-header">
+            <h1><i class="fas fa-clipboard-list" style="color: var(--primary);"></i> My Complaints</h1>
+            <p>Track the status of all your submitted complaints</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-card-icon primary">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="stat-card-info">
+                    <h3 id="totalCount">0</h3>
+                    <p>Total Complaints</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-icon warning">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-card-info">
+                    <h3 id="pendingCount">0</h3>
+                    <p>Pending</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-icon info">
+                    <i class="fas fa-spinner"></i>
+                </div>
+                <div class="stat-card-info">
+                    <h3 id="progressCount">0</h3>
+                    <p>In Progress</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-icon success">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-card-info">
+                    <h3 id="resolvedCount">0</h3>
+                    <p>Resolved</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Complaints List -->
+        <div class="card">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h3><i class="fas fa-list"></i> All Complaints</h3>
+                <a href="dashboard.html" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus"></i> New Complaint
+                </a>
+            </div>
+            <div class="card-body" id="complaintsContainer">
+                <!-- Loading State -->
+                <div id="loadingState" class="text-center" style="padding: 3rem;">
+                    <div class="spinner" style="margin: 0 auto 1rem;"></div>
+                    <p class="text-muted">Loading your complaints...</p>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" style="display: none; text-align: center; padding: 3rem;">
+                    <i class="fas fa-inbox" style="font-size: 4rem; color: var(--gray-300); margin-bottom: 1rem;"></i>
+                    <h3>No Complaints Yet</h3>
+                    <p class="text-muted">You haven't submitted any complaints. Report your first civic issue now!</p>
+                    <a href="dashboard.html" class="btn btn-primary" style="margin-top: 1rem;">
+                        <i class="fas fa-plus"></i> Report an Issue
+                    </a>
+                </div>
+
+                <!-- Complaints List -->
+                <div id="complaintsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Complaint Detail Modal -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-file-alt"></i> Complaint Details</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalContent">
+                <!-- Content loaded dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .complaint-card {
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .complaint-card:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-md);
+        }
+
+        .complaint-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .complaint-category {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+
+        .complaint-category i {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: var(--radius);
+        }
+
+        .complaint-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: var(--gray-500);
+            margin-top: 0.75rem;
+        }
+
+        .complaint-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .status-timeline-mini {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--gray-100);
+        }
+
+        .timeline-step {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .timeline-step::after {
+            content: '';
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            width: 100%;
+            height: 2px;
+            background: var(--gray-200);
+            z-index: 0;
+        }
+
+        .timeline-step:last-child::after {
+            display: none;
+        }
+
+        .timeline-dot-mini {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+            font-size: 0.7rem;
+            color: var(--gray-500);
+        }
+
+        .timeline-step.completed .timeline-dot-mini {
+            background: var(--success);
+            color: white;
+        }
+
+        .timeline-step.active .timeline-dot-mini {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 0 0 4px var(--primary-light);
+        }
+
+        .timeline-step.completed::after {
+            background: var(--success);
+        }
+
+        .timeline-label {
+            font-size: 0.7rem;
+            color: var(--gray-500);
+            margin-top: 0.25rem;
+            text-align: center;
+        }
+
+        .timeline-step.completed .timeline-label,
+        .timeline-step.active .timeline-label {
+            color: var(--gray-700);
+            font-weight: 500;
+        }
+    </style>
+
+    <script src="../js/utils.js"></script>
+    <script>
+        // Check authentication
+        if (!isAuthenticated() || getUserType() !== 'citizen') {
+            window.location.href = 'login.html';
+        }
+
+        // Load user info
+        const user = getCurrentUser();
+        if (user) {
+            document.getElementById('userName').textContent = user.full_name;
+            document.getElementById('userAvatar').textContent = user.full_name.charAt(0).toUpperCase();
+        }
+
+        // Load complaints on page load
+        loadComplaints();
+
+        async function loadComplaints() {
+            try {
+                const { response, data } = await apiRequest('/api/complaints');
+
+                document.getElementById('loadingState').style.display = 'none';
+
+                if (response.ok) {
+                    const complaints = data.complaints;
+
+                    if (complaints.length === 0) {
+                        document.getElementById('emptyState').style.display = 'block';
+                        return;
+                    }
+
+                    // Update stats
+                    updateStats(complaints);
+
+                    // Render complaints
+                    renderComplaints(complaints);
+                } else {
+                    showToast(data.error || 'Failed to load complaints', 'danger');
+                }
+            } catch (error) {
+                console.error('Load error:', error);
+                document.getElementById('loadingState').innerHTML = `
+                    <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: var(--danger); margin-bottom: 1rem;"></i>
+                    <p>Failed to load complaints. Please try again.</p>
+                    <button class="btn btn-primary" onclick="loadComplaints()">Retry</button>
+                `;
+            }
+        }
+
+        function updateStats(complaints) {
+            const total = complaints.length;
+            const pending = complaints.filter(c => c.status === 'Submitted' || c.status === 'Reviewed').length;
+            const inProgress = complaints.filter(c => c.status === 'In Progress').length;
+            const resolved = complaints.filter(c => c.status === 'Resolved').length;
+
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('pendingCount').textContent = pending;
+            document.getElementById('progressCount').textContent = inProgress;
+            document.getElementById('resolvedCount').textContent = resolved;
+        }
+
+        function renderComplaints(complaints) {
+            const container = document.getElementById('complaintsList');
+
+            container.innerHTML = complaints.map(complaint => `
+                <div class="complaint-card" onclick="showDetail(${complaint.id})">
+                    <div class="complaint-header">
+                        <div class="complaint-category">
+                            <i class="${getCategoryIcon(complaint.category)}"></i>
+                            <span>${complaint.category}</span>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <span class="badge ${getPriorityBadgeClass(complaint.priority_level)}">${complaint.priority_level}</span>
+                            <span class="badge ${getStatusBadgeClass(complaint.status)}">${complaint.status}</span>
+                        </div>
+                    </div>
+                    <p style="color: var(--gray-600); margin: 0; font-size: 0.95rem;">
+                        ${truncateText(complaint.description, 120)}
+                    </p>
+                    <div class="complaint-meta">
+                        <span><i class="fas fa-hashtag"></i> #${complaint.id}</span>
+                        <span><i class="fas fa-map-marker-alt"></i> ${complaint.location_type}</span>
+                        <span><i class="fas fa-clock"></i> ${formatRelativeTime(complaint.created_at)}</span>
+                    </div>
+                    ${renderMiniTimeline(complaint.status)}
+                </div>
+            `).join('');
+        }
+
+        function renderMiniTimeline(status) {
+            const steps = ['Submitted', 'Reviewed', 'In Progress', 'Resolved'];
+            const currentIndex = steps.indexOf(status);
+
+            return `
+                <div class="status-timeline-mini">
+                    ${steps.map((step, index) => `
+                        <div class="timeline-step ${index < currentIndex ? 'completed' : ''} ${index === currentIndex ? 'active' : ''}">
+                            <div class="timeline-dot-mini">
+                                ${index < currentIndex ? '<i class="fas fa-check"></i>' : index === currentIndex ? '<i class="fas fa-circle"></i>' : (index + 1)}
+                            </div>
+                            <span class="timeline-label">${step}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        async function showDetail(id) {
+            const modal = document.getElementById('detailModal');
+            const content = document.getElementById('modalContent');
+
+            content.innerHTML = `
+                <div class="text-center" style="padding: 2rem;">
+                    <div class="spinner" style="margin: 0 auto;"></div>
+                </div>
+            `;
+
+            modal.classList.add('active');
+
+            try {
+                const { response, data } = await apiRequest(`/api/complaints/${id}`);
+
+                if (response.ok) {
+                    const c = data.complaint;
+                    const timeline = data.status_timeline;
+
+                    content.innerHTML = `
+                        <div style="margin-bottom: 1.5rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                                <span style="font-size: 0.875rem; color: var(--gray-500);">Complaint #${c.id}</span>
+                                <span class="badge ${getStatusBadgeClass(c.status)}">${c.status}</span>
+                            </div>
+                            <h4 style="display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="${getCategoryIcon(c.category)}" style="color: var(--primary);"></i>
+                                ${c.category}
+                            </h4>
+                        </div>
+                        
+                        <div style="margin-bottom: 1.5rem;">
+                            <label class="form-label">Description</label>
+                            <p style="margin: 0; color: var(--gray-700);">${c.description}</p>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                            <div>
+                                <label class="form-label">Location Type</label>
+                                <p style="margin: 0;">${c.location_type}</p>
+                            </div>
+                            <div>
+                                <label class="form-label">Urgency</label>
+                                <p style="margin: 0;">${c.urgency}</p>
+                            </div>
+                            <div>
+                                <label class="form-label">Priority</label>
+                                <div class="priority-score">
+                                    <span class="badge ${getPriorityBadgeClass(c.priority_level)}">${c.priority_level}</span>
+                                    <span style="color: var(--gray-500); font-size: 0.875rem;">(${(c.priority_score * 100).toFixed(0)}%)</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="form-label">Submitted</label>
+                                <p style="margin: 0; font-size: 0.875rem;">${formatDate(c.created_at)}</p>
+                            </div>
+                        </div>
+                        
+                        ${c.address ? `
+                            <div style="margin-bottom: 1.5rem;">
+                                <label class="form-label">Address</label>
+                                <p style="margin: 0;">${c.address}</p>
+                            </div>
+                        ` : ''}
+                        
+                        ${c.admin_response ? `
+                            <div class="alert alert-info" style="margin-bottom: 1.5rem;">
+                                <i class="fas fa-comment-alt alert-icon"></i>
+                                <div>
+                                    <strong>Response from Authority</strong>
+                                    <p style="margin: 0.25rem 0 0;">${c.admin_response}</p>
+                                    ${c.resolution_days ? `<small>Expected resolution: ${c.resolution_days} days</small>` : ''}
+                                </div>
+                            </div>
+                        ` : ''}
+                        
+                        <div>
+                            <label class="form-label">Status Timeline</label>
+                            <div class="timeline" style="margin-top: 0.5rem;">
+                                ${timeline.map(step => `
+                                    <div class="timeline-item ${step.completed ? 'completed' : ''} ${step.status === c.status ? 'active' : ''}">
+                                        <div class="timeline-dot"></div>
+                                        <div class="timeline-content">
+                                            <h4>${step.status}</h4>
+                                            <p>${step.description}</p>
+                                            ${step.timestamp ? `<span class="timeline-date">${formatDate(step.timestamp)}</span>` : ''}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    content.innerHTML = `
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle alert-icon"></i>
+                            Failed to load complaint details.
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                content.innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-circle alert-icon"></i>
+                        Connection error. Please try again.
+                    </div>
+                `;
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        // Close modal on outside click
+        document.getElementById('detailModal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+
+</html>

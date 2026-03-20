@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Civic Eye</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/styles.css">
+    <script>
+        // IMMEDIATE CHECK: If already logged in, go to dashboard NOW
+        if (localStorage.getItem('ADMIN_LOGGED_IN') === 'YES') {
+            window.location.replace('dashboard.html');
+        }
+    </script>
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-header-icon" style="background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <h2>Admin Portal</h2>
+                <p>Sign in to manage civic complaints</p>
+            </div>
+
+            <div class="auth-body">
+                <div id="alertBox" class="alert alert-danger" style="display: none;">
+                    <i class="fas fa-exclamation-circle alert-icon"></i>
+                    <span id="alertMessage"></span>
+                </div>
+
+                <div id="successBox" class="alert alert-success" style="display: none;">
+                    <i class="fas fa-check-circle alert-icon"></i>
+                    <span>Login successful! Redirecting...</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" id="username" class="form-input" value="admin">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="password" class="form-input" value="admin123">
+                </div>
+
+                <button type="button" id="loginBtn" class="btn btn-primary"
+                    style="width: 100%; background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);"
+                    onclick="doLogin()">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </button>
+
+                <div class="auth-divider">Demo Credentials</div>
+
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle alert-icon"></i>
+                    <div style="font-size: 0.875rem;">
+                        <strong>Username:</strong> admin<br>
+                        <strong>Password:</strong> admin123
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-footer">
+                <a href="../index.html" style="color: var(--gray-500);">
+                    <i class="fas fa-arrow-left"></i> Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // HACKATHON PURE FRONTEND LOGIN
+        // NO backend calls - just check credentials locally
+
+        function doLogin() {
+            var username = document.getElementById('username').value;
+            var password = document.getElementById('password').value;
+            var btn = document.getElementById('loginBtn');
+
+            // Hide alerts
+            document.getElementById('alertBox').style.display = 'none';
+
+            // Check credentials (hardcoded for hackathon)
+            if (username === 'admin' && password === 'admin123') {
+                // SUCCESS - Set the magic flag
+                localStorage.setItem('ADMIN_LOGGED_IN', 'YES');
+                localStorage.setItem('adminUsername', 'admin');
+
+                // Show success
+                document.getElementById('successBox').style.display = 'flex';
+                btn.innerHTML = '<i class="fas fa-check"></i> Success!';
+                btn.disabled = true;
+
+                // Redirect
+                setTimeout(function () {
+                    window.location.replace('dashboard.html');
+                }, 500);
+            } else {
+                // FAIL
+                document.getElementById('alertMessage').textContent = 'Invalid credentials. Use admin/admin123';
+                document.getElementById('alertBox').style.display = 'flex';
+            }
+        }
+
+        // Allow Enter key
+        document.getElementById('password').onkeypress = function (e) {
+            if (e.key === 'Enter') doLogin();
+        };
+    </script>
+</body>
+
+</html>

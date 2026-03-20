@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Field Worker Login - Civic Eye">
+    <title>Field Worker Login - Civic Eye</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body>
+    <div class="auth-container" style="background: linear-gradient(135deg, #0f172a 0%, #334155 100%);">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-header-icon" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                    <i class="fas fa-tools"></i>
+                </div>
+                <h2>Field Worker Login</h2>
+                <p>Welcome back! Sign in to view your assigned tasks.</p>
+            </div>
+
+            <div class="auth-body">
+                <!-- Alert for error messages -->
+                <div id="alertBox" class="alert alert-danger" style="display: none;">
+                    <i class="fas fa-exclamation-circle alert-icon"></i>
+                    <span id="alertMessage"></span>
+                </div>
+
+                <div class="alert alert-info" style="margin-bottom: 1.5rem; font-size: 0.875rem;">
+                    <i class="fas fa-info-circle alert-icon"></i>
+                    <span>For this demo, login using the email address assigned by the admin.</span>
+                </div>
+
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label" for="email">Work Email</label>
+                        <input type="email" id="email" class="form-input" placeholder="worker@civiceye.gov" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; background: var(--success);"
+                        id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Get Started
+                    </button>
+                </form>
+
+                <div class="auth-divider">or</div>
+
+                <a href="../index.html" class="btn btn-secondary" style="width: 100%;">
+                    <i class="fas fa-home"></i>
+                    Back to Home
+                </a>
+            </div>
+
+            <div class="auth-footer">
+                <p style="margin: 0; font-size: 0.875rem; color: var(--gray-500);">
+                    Assigned to a task but can't log in? Contact your administrator.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/utils.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const btn = document.getElementById('loginBtn');
+
+            // Disable button and show loading
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';
+
+            try {
+                const { response, data } = await apiRequest('/api/auth/labour/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ email })
+                });
+
+                if (response && response.ok) {
+                    // Store token and worker data
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.labour));
+                    localStorage.setItem('userType', 'labour');
+
+                    // Redirect to labour dashboard
+                    window.location.href = 'dashboard.html';
+                } else {
+                    showAlert(data.error || 'Identity verification failed.');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showAlert('Connection error. Please try again.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Get Started';
+            }
+        });
+
+        function showAlert(message) {
+            const alertBox = document.getElementById('alertBox');
+            const alertMessage = document.getElementById('alertMessage');
+            alertMessage.textContent = message;
+            alertBox.style.display = 'flex';
+
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                alertBox.style.display = 'none';
+            }, 5000);
+        }
+    </script>
+</body>
+
+</html>

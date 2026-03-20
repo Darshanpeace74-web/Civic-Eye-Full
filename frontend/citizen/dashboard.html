@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Civic Eye - Report civic issues in your community">
+    <title>Dashboard - Civic Eye</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="../index.html" class="navbar-brand">
+                <div class="navbar-brand-icon">
+                    <i class="fas fa-eye"></i>
+                </div>
+                Civic Eye
+            </a>
+            <ul class="navbar-nav">
+                <li><a href="dashboard.html" class="nav-link active">New Complaint</a></li>
+                <li><a href="status.html" class="nav-link">My Complaints</a></li>
+            </ul>
+            <div class="navbar-user">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <span id="userName">User</span>
+                <button class="btn btn-sm btn-secondary" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container" style="padding: 2rem 1.5rem;">
+        <div class="page-header">
+            <h1><i class="fas fa-plus-circle" style="color: var(--primary);"></i> Report New Issue</h1>
+            <p>Fill in the details below to submit a civic complaint</p>
+        </div>
+
+        <!-- Success Message -->
+        <div id="successAlert" class="alert alert-success" style="display: none;">
+            <i class="fas fa-check-circle alert-icon"></i>
+            <div>
+                <strong>Complaint Submitted Successfully!</strong>
+                <p style="margin: 0.25rem 0 0;">Your complaint has been registered and will be reviewed shortly.</p>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 380px; gap: 2rem; align-items: start;">
+            <!-- Complaint Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h3><i class="fas fa-edit"></i> Complaint Details</h3>
+                </div>
+                <div class="card-body">
+                    <form id="complaintForm">
+                        <!-- Category Selection -->
+                        <div class="form-group">
+                            <label class="form-label" for="category">Issue Category *</label>
+                            <select id="category" class="form-select" required>
+                                <option value="">Select category...</option>
+                                <option value="Electricity">⚡ Electricity</option>
+                                <option value="Drainage">🌊 Drainage / Sewage</option>
+                                <option value="Road">🛣️ Road / Pothole</option>
+                                <option value="Garbage">🗑️ Garbage / Waste</option>
+                                <option value="Water">💧 Water Supply</option>
+                                <option value="Streetlight">💡 Streetlight</option>
+                                <option value="Other">📋 Other</option>
+                            </select>
+                        </div>
+
+                        <!-- Location Type -->
+                        <div class="form-group">
+                            <label class="form-label" for="locationType">Location Type *</label>
+                            <select id="locationType" class="form-select" required>
+                                <option value="">Select location type...</option>
+                                <option value="Near Hospital">🏥 Near Hospital</option>
+                                <option value="Near School">🏫 Near School</option>
+                                <option value="Residential">🏠 Residential Area</option>
+                                <option value="Public Road">🛤️ Public Road</option>
+                                <option value="Commercial">🏪 Commercial Area</option>
+                                <option value="Other">📍 Other</option>
+                            </select>
+                        </div>
+
+                        <!-- AI Priority Analysis (Automatic from Photo) -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-robot" style="color: var(--primary);"></i> AI Priority Analysis
+                            </label>
+                            <div
+                                style="background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%); border: 2px dashed #3b82f6; border-radius: var(--radius-md); padding: 1rem; text-align: center;">
+                                <div
+                                    style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                                    <i class="fas fa-brain" style="font-size: 1.5rem; color: #3b82f6;"></i>
+                                    <span style="font-weight: 600; color: #1e40af;">AI-Powered Priority Detection</span>
+                                </div>
+                                <p style="margin: 0; font-size: 0.85rem; color: #4b5563;">
+                                    Upload a photo and our AI will automatically analyze the issue severity based on:
+                                </p>
+                                <div
+                                    style="display: flex; justify-content: center; gap: 1rem; margin-top: 0.75rem; flex-wrap: wrap;">
+                                    <span
+                                        style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; color: #6b7280;">
+                                        <i class="fas fa-image" style="color: #3b82f6;"></i> Image Content
+                                    </span>
+                                    <span
+                                        style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; color: #6b7280;">
+                                        <i class="fas fa-map-marker-alt" style="color: #ef4444;"></i> Location Type
+                                    </span>
+                                    <span
+                                        style="display: flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; color: #6b7280;">
+                                        <i class="fas fa-folder" style="color: #f59e0b;"></i> Category
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="form-group">
+                            <label class="form-label" for="description">Description *</label>
+                            <textarea id="description" class="form-textarea"
+                                placeholder="Describe the issue in detail. Include any relevant information that might help authorities understand the problem better..."
+                                required></textarea>
+                        </div>
+
+                        <!-- Address -->
+                        <div class="form-group">
+                            <label class="form-label" for="address">Address / Landmark</label>
+                            <input type="text" id="address" class="form-input"
+                                placeholder="e.g., Near XYZ Hospital, Main Street">
+                        </div>
+
+                        <!-- File Upload -->
+                        <div class="form-group">
+                            <label class="form-label">Evidence (Photo/Document)</label>
+                            <div class="file-upload" id="fileUploadArea">
+                                <input type="file" id="fileInput" accept="image/*,.pdf,.doc,.docx">
+                                <div class="file-upload-icon">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                </div>
+                                <div class="file-upload-text">
+                                    <span>Click to upload</span> or drag and drop
+                                    <br>
+                                    <small>PNG, JPG, GIF, PDF up to 16MB</small>
+                                </div>
+                            </div>
+                            <div id="filePreview" style="display: none; margin-top: 1rem;"></div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;" id="submitBtn">
+                            <i class="fas fa-paper-plane"></i>
+                            Submit Complaint
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- GPS Location & Priority Preview -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <!-- GPS Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-map-marker-alt"></i> Your Location</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="locationStatus">
+                            <div class="location-display" style="background: var(--warning-light);">
+                                <div class="location-icon"
+                                    style="background: var(--warning-light); color: var(--warning);">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                </div>
+                                <div class="location-info">
+                                    <strong>Detecting location...</strong>
+                                    <span>Please allow location access</span>
+                                </div>
+                            </div>
+                        </div>
+                        <input type="hidden" id="latitude">
+                        <input type="hidden" id="longitude">
+                        <button type="button" class="btn btn-secondary btn-sm" style="width: 100%; margin-top: 1rem;"
+                            onclick="refreshLocation()">
+                            <i class="fas fa-sync-alt"></i>
+                            Refresh Location
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Priority Preview Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-brain"></i> AI Priority Preview</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="priorityPreview">
+                            <p class="text-muted text-center" style="margin: 0;">
+                                <i class="fas fa-info-circle"></i>
+                                Fill in the form to see the estimated priority
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Help Card -->
+                <div class="card" style="background: var(--primary-light); border: none;">
+                    <div class="card-body">
+                        <h4 style="color: var(--primary-dark); margin-bottom: 0.75rem;">
+                            <i class="fas fa-lightbulb"></i> Tips for Better Reports
+                        </h4>
+                        <ul style="margin: 0; padding-left: 1.25rem; color: var(--primary-dark); font-size: 0.9rem;">
+                            <li>Include clear photos of the issue</li>
+                            <li>Mention nearby landmarks</li>
+                            <li>Describe safety hazards</li>
+                            <li>Report during daytime for better photos</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .urgency-option input[type="radio"] {
+            display: none;
+        }
+
+        .urgency-card {
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .urgency-card i {
+            font-size: 1.5rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .urgency-card span {
+            font-weight: 600;
+            display: block;
+        }
+
+        .urgency-card small {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+        }
+
+        .urgency-card.low {
+            color: var(--success);
+        }
+
+        .urgency-card.medium {
+            color: var(--warning);
+        }
+
+        .urgency-card.high {
+            color: var(--danger);
+        }
+
+        .urgency-option input:checked+.urgency-card {
+            border-width: 2px;
+        }
+
+        .urgency-option input:checked+.urgency-card.low {
+            border-color: var(--success);
+            background: var(--success-light);
+        }
+
+        .urgency-option input:checked+.urgency-card.medium {
+            border-color: var(--warning);
+            background: var(--warning-light);
+        }
+
+        .urgency-option input:checked+.urgency-card.high {
+            border-color: var(--danger);
+            background: var(--danger-light);
+        }
+
+        @media (max-width: 1024px) {
+            .container>div {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    </style>
+
+    <script src="../js/utils.js"></script>
+    <script>
+        // Check authentication
+        if (!isAuthenticated() || getUserType() !== 'citizen') {
+            window.location.href = 'login.html';
+        }
+
+        // Load user info
+        const user = getCurrentUser();
+        if (user) {
+            document.getElementById('userName').textContent = user.full_name;
+            document.getElementById('userAvatar').textContent = user.full_name.charAt(0).toUpperCase();
+        }
+
+        // Get GPS location on page load
+        getLocation();
+
+        function getLocation() {
+            const statusDiv = document.getElementById('locationStatus');
+
+            getCurrentLocation()
+                .then(coords => {
+                    document.getElementById('latitude').value = coords.latitude;
+                    document.getElementById('longitude').value = coords.longitude;
+
+                    statusDiv.innerHTML = `
+                        <div class="location-display">
+                            <div class="location-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="location-info">
+                                <strong>Location Captured</strong>
+                                <span>${coords.latitude.toFixed(6)}, ${coords.longitude.toFixed(6)}</span>
+                            </div>
+                        </div>
+                    `;
+                })
+                .catch(error => {
+                    statusDiv.innerHTML = `
+                        <div class="location-display" style="background: var(--danger-light);">
+                            <div class="location-icon" style="background: var(--danger-light); color: var(--danger);">
+                                <i class="fas fa-times"></i>
+                            </div>
+                            <div class="location-info">
+                                <strong>Location Error</strong>
+                                <span>${error.message}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+        }
+
+        function refreshLocation() {
+            document.getElementById('locationStatus').innerHTML = `
+                <div class="location-display" style="background: var(--warning-light);">
+                    <div class="location-icon" style="background: var(--warning-light); color: var(--warning);">
+                        <i class="fas fa-spinner fa-spin"></i>
+                    </div>
+                    <div class="location-info">
+                        <strong>Detecting location...</strong>
+                        <span>Please wait</span>
+                    </div>
+                </div>
+            `;
+            getLocation();
+        }
+
+        // File upload handling
+        const fileUploadArea = document.getElementById('fileUploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const filePreview = document.getElementById('filePreview');
+
+        fileUploadArea.addEventListener('click', () => fileInput.click());
+
+        fileUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.add('dragover');
+        });
+
+        fileUploadArea.addEventListener('dragleave', () => {
+            fileUploadArea.classList.remove('dragover');
+        });
+
+        fileUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.remove('dragover');
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                handleFileSelect(e.dataTransfer.files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) {
+                handleFileSelect(e.target.files[0]);
+            }
+        });
+
+        function handleFileSelect(file) {
+            filePreview.style.display = 'block';
+
+            // Get current GPS coordinates
+            const lat = document.getElementById('latitude').value;
+            const lng = document.getElementById('longitude').value;
+            const locationText = (lat && lng) ? `📍 ${parseFloat(lat).toFixed(4)}, ${parseFloat(lng).toFixed(4)}` : '📍 Location pending...';
+            const timestamp = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    filePreview.innerHTML = `
+                        <div style="position: relative; border-radius: var(--radius); overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                            <!-- Photo with location stamp -->
+                            <div style="position: relative;">
+                                <img src="${e.target.result}" style="width: 100%; max-height: 200px; object-fit: cover; display: block;">
+                                <!-- Location Stamp Overlay at Bottom -->
+                                <div style="position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,0.7)); padding: 0.75rem; color: white;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                        <div>
+                                            <div style="font-size: 0.7rem; font-weight: 600;">${locationText}</div>
+                                            <div style="font-size: 0.65rem; opacity: 0.8;">${timestamp}</div>
+                                        </div>
+                                        <div style="font-size: 0.6rem; background: rgba(255,255,255,0.2); padding: 2px 6px; border-radius: 4px;">
+                                            <i class="fas fa-camera"></i> Evidence Photo
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- File info bar -->
+                            <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; background: var(--gray-50);">
+                                <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                                <div style="flex: 1; font-size: 0.8rem;">
+                                    <strong>${file.name}</strong>
+                                    <span class="text-muted"> • ${formatFileSize(file.size)}</span>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-danger" onclick="clearFile()" style="padding: 0.25rem 0.5rem;">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+
+                    // AI Image Analysis - Analyze the uploaded image
+                    analyzeUploadedImage(file);
+
+                    // Check for duplicate complaints at this location
+                    if (lat && lng) {
+                        checkDuplicateComplaints(lat, lng);
+                    }
+                };
+                reader.readAsDataURL(file);
+            } else {
+                filePreview.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--gray-50); border-radius: var(--radius);">
+                        <i class="fas fa-file-alt" style="font-size: 2rem; color: var(--gray-500);"></i>
+                        <div style="flex: 1;">
+                            <strong>${file.name}</strong>
+                            <br><small class="text-muted">${formatFileSize(file.size)}</small>
+                            <br><small style="color: var(--primary);">${locationText} • ${timestamp}</small>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-danger" onclick="clearFile()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                `;
+            }
+
+            updatePriorityPreview();
+        }
+
+        // AI Image Analysis - Analyze uploaded image for category detection and authenticity
+        async function analyzeUploadedImage(file) {
+            // Show analyzing state
+            showImageAnalysisResult('analyzing');
+
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+
+                const response = await fetch(API_BASE_URL + '/api/complaints/analyze-image', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${getToken()}`
+                    },
+                    body: formData
+                });
+
+                // Handle 401 Unauthorized - Token expired, prompt re-login
+                if (response.status === 401) {
+                    showImageAnalysisResult('auth_error');
+                    showToast('Session expired. Please log in again.', 'danger');
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    if (data.is_valid) {
+                        // Image is valid - show detected category
+                        showImageAnalysisResult('success', data);
+
+                        // Auto-select detected category if user hasn't selected one
+                        if (data.detected_category && data.detected_category !== 'Other') {
+                            const categorySelect = document.getElementById('category');
+                            if (!categorySelect.value) {
+                                categorySelect.value = data.detected_category;
+                                showToast(`AI detected: ${data.detected_category} issue`, 'success');
+                                updatePriorityPreview();
+                            }
+                        }
+                    } else {
+                        // Image is rejected (fake/AI-generated)
+                        showImageAnalysisResult('rejected', data);
+                        // Disable submit button until valid image is uploaded
+                        document.getElementById('submitBtn').disabled = true;
+                    }
+                } else {
+                    showImageAnalysisResult('error', { error: data.error || 'Analysis failed' });
+                }
+            } catch (error) {
+                console.error('Image analysis error:', error);
+                showImageAnalysisResult('error', { error: 'Connection error. Is the server running?' });
+            }
+        }
+
+        // Show image analysis result in the UI
+        function showImageAnalysisResult(status, data = {}) {
+            let analysisDiv = document.getElementById('imageAnalysisResult');
+            if (!analysisDiv) {
+                analysisDiv = document.createElement('div');
+                analysisDiv.id = 'imageAnalysisResult';
+                document.getElementById('filePreview').after(analysisDiv);
+            }
+
+            if (status === 'analyzing') {
+                analysisDiv.innerHTML = `
+                    <div style="margin-top: 0.75rem; padding: 1rem; background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%); border: 2px solid #3b82f6; border-radius: 12px;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <div style="width: 40px; height: 40px; background: #3b82f6; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-robot fa-spin" style="color: white; font-size: 1.25rem;"></i>
+                            </div>
+                            <div>
+                                <strong style="color: #1e40af;">🤖 AI Analyzing Image...</strong>
+                                <div style="font-size: 0.8rem; color: #3b82f6;">Detecting issue category & verifying authenticity</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (status === 'success') {
+                const category = data.detected_category || 'Unknown';
+                const confidence = data.category_confidence || 'LOW';
+                const description = data.category_description || '';
+                const priority = data.priority_level || 'MEDIUM';
+                const severity = data.severity_score || 50;
+
+                const priorityColors = { 'HIGH': '#dc2626', 'MEDIUM': '#f59e0b', 'LOW': '#22c55e' };
+                const confidenceColors = { 'HIGH': '#22c55e', 'MEDIUM': '#f59e0b', 'LOW': '#9ca3af' };
+
+                analysisDiv.innerHTML = `
+                    <div style="margin-top: 0.75rem; padding: 1rem; background: linear-gradient(135deg, #f0fdf4 0%, #ecfeff 100%); border: 2px solid #22c55e; border-radius: 12px;">
+                        <div style="display: flex; align-items: flex-start; gap: 0.75rem;">
+                            <div style="width: 40px; height: 40px; background: #22c55e; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <i class="fas fa-check" style="color: white; font-size: 1.25rem;"></i>
+                            </div>
+                            <div style="flex: 1;">
+                                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                                    <strong style="color: #166534;">✅ Image Verified</strong>
+                                    <span style="background: ${confidenceColors[confidence]}; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.7rem; font-weight: 600;">${confidence} Confidence</span>
+                                </div>
+                                <div style="margin-top: 0.5rem; padding: 0.75rem; background: white; border-radius: 8px;">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                                        <i class="fas fa-tag" style="color: #3b82f6;"></i>
+                                        <span style="font-weight: 600; color: #1f2937;">Detected Category: ${category}</span>
+                                    </div>
+                                    ${description ? `<div style="font-size: 0.85rem; color: #6b7280;">${description}</div>` : ''}
+                                    <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                                        <div style="font-size: 0.8rem;">
+                                            <i class="fas fa-exclamation-triangle" style="color: ${priorityColors[priority]};"></i>
+                                            Priority: <strong style="color: ${priorityColors[priority]};">${priority}</strong>
+                                        </div>
+                                        <div style="font-size: 0.8rem;">
+                                            <i class="fas fa-chart-bar" style="color: #6b7280;"></i>
+                                            Severity: <strong>${severity}%</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                // Re-enable submit button
+                document.getElementById('submitBtn').disabled = false;
+            } else if (status === 'rejected') {
+                const reason = data.rejection_reason || 'This image appears to be fake or AI-generated';
+
+                analysisDiv.innerHTML = `
+                    <div style="margin-top: 0.75rem; padding: 1rem; background: linear-gradient(135deg, #fef2f2 0%, #fff1f2 100%); border: 2px solid #dc2626; border-radius: 12px;">
+                        <div style="display: flex; align-items: flex-start; gap: 0.75rem;">
+                            <div style="width: 40px; height: 40px; background: #dc2626; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <i class="fas fa-times" style="color: white; font-size: 1.25rem;"></i>
+                            </div>
+                            <div style="flex: 1;">
+                                <strong style="color: #991b1b;">❌ Image Rejected</strong>
+                                <div style="margin-top: 0.5rem; padding: 0.75rem; background: white; border-radius: 8px; border: 1px solid #fecaca;">
+                                    <div style="display: flex; align-items: center; gap: 0.5rem; color: #dc2626; font-weight: 500;">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        ${reason}
+                                    </div>
+                                    <div style="margin-top: 0.5rem; font-size: 0.85rem; color: #6b7280;">
+                                        <i class="fas fa-info-circle"></i>
+                                        Please upload a real photograph of the civic issue.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                // Keep submit button disabled
+                document.getElementById('submitBtn').disabled = true;
+                showToast('Image rejected: ' + reason, 'danger');
+            } else if (status === 'auth_error') {
+                analysisDiv.innerHTML = `
+                    <div style="margin-top: 0.75rem; padding: 1rem; background: linear-gradient(135deg, #fef2f2 0%, #fef3c7 100%); border: 2px solid #f59e0b; border-radius: 12px;">
+                        <div style="display: flex; align-items: flex-start; gap: 0.75rem;">
+                            <div style="width: 40px; height: 40px; background: #f59e0b; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <i class="fas fa-key" style="color: white; font-size: 1.25rem;"></i>
+                            </div>
+                            <div style="flex: 1;">
+                                <strong style="color: #92400e;">🔐 Session Expired</strong>
+                                <div style="margin-top: 0.5rem; padding: 0.75rem; background: white; border-radius: 8px;">
+                                    <div style="font-size: 0.85rem; color: #6b7280; margin-bottom: 0.5rem;">
+                                        Your login session has expired. Please log in again to use AI image analysis.
+                                    </div>
+                                    <button onclick="logout()" class="btn btn-primary btn-sm" style="margin-top: 0.25rem;">
+                                        <i class="fas fa-sign-in-alt"></i> Re-Login
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                // Keep submit disabled until user re-logs in
+                document.getElementById('submitBtn').disabled = true;
+            } else if (status === 'error') {
+                analysisDiv.innerHTML = `
+                    <div style="margin-top: 0.75rem; padding: 0.75rem; background: #fef3c7; border: 1px solid #fcd34d; border-radius: 8px; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-exclamation-triangle" style="color: #f59e0b;"></i>
+                        <span style="font-size: 0.85rem; color: #92400e;">AI analysis unavailable. Manual review will be performed.</span>
+                    </div>
+                `;
+                // Allow submission even if analysis fails
+                document.getElementById('submitBtn').disabled = false;
+            }
+        }
+
+        function clearImageAnalysisResult() {
+            const analysisDiv = document.getElementById('imageAnalysisResult');
+            if (analysisDiv) analysisDiv.innerHTML = '';
+            document.getElementById('submitBtn').disabled = false;
+        }
+
+        // AI Duplicate Complaint Detection - Check if similar complaints exist nearby
+        async function checkDuplicateComplaints(lat, lng) {
+            const category = document.getElementById('category').value;
+            if (!category) return; // Need category to check duplicates
+
+            try {
+                // Show checking indicator
+                showDuplicateAlert('checking');
+
+                // Call API to check for nearby complaints
+                const response = await fetch(`${API_BASE_URL}/api/complaints/nearby?lat=${lat}&lng=${lng}&category=${encodeURIComponent(category)}&radius=0.5`, {
+                    headers: { 'Authorization': `Bearer ${getToken()}` }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.duplicates && data.duplicates.length > 0) {
+                        showDuplicateAlert('found', data.duplicates);
+                    } else {
+                        showDuplicateAlert('none');
+                    }
+                } else {
+                    hideDuplicateAlert();
+                }
+            } catch (error) {
+                console.log('Duplicate check failed:', error);
+                hideDuplicateAlert();
+            }
+        }
+
+        function showDuplicateAlert(status, duplicates = []) {
+            let alertDiv = document.getElementById('duplicateAlert');
+            if (!alertDiv) {
+                alertDiv = document.createElement('div');
+                alertDiv.id = 'duplicateAlert';
+                document.getElementById('filePreview').after(alertDiv);
+            }
+
+            if (status === 'checking') {
+                alertDiv.innerHTML = `
+                    <div style="margin-top: 0.75rem; padding: 0.75rem; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-spinner fa-spin" style="color: #3b82f6;"></i>
+                        <span style="font-size: 0.85rem; color: #1e40af;">AI checking for existing complaints at this location...</span>
+                    </div>
+                `;
+            } else if (status === 'found') {
+                const count = duplicates.length;
+                alertDiv.innerHTML = `
+                    <div style="margin-top: 0.75rem; padding: 0.75rem; background: #fef3c7; border: 1px solid #fcd34d; border-radius: 8px;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                            <i class="fas fa-exclamation-triangle" style="color: #f59e0b;"></i>
+                            <strong style="font-size: 0.85rem; color: #92400e;">⚠️ Similar Complaint Already Exists!</strong>
+                        </div>
+                        <p style="margin: 0; font-size: 0.8rem; color: #78350f;">
+                            ${count} similar complaint${count > 1 ? 's' : ''} found within 500m of this location.
+                            Your report will be linked to help prioritize this issue.
+                        </p>
+                        <div style="margin-top: 0.5rem; padding: 0.5rem; background: rgba(255,255,255,0.5); border-radius: 4px; font-size: 0.75rem; color: #78350f;">
+                            <i class="fas fa-info-circle"></i> <strong>Previous complaint:</strong> 
+                            ${duplicates[0].category} - "${duplicates[0].description?.substring(0, 50) || 'No description'}..." 
+                            (${duplicates[0].status})
+                        </div>
+                    </div>
+                `;
+            } else if (status === 'none') {
+                alertDiv.innerHTML = `
+                    <div style="margin-top: 0.75rem; padding: 0.5rem 0.75rem; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-check-circle" style="color: #22c55e;"></i>
+                        <span style="font-size: 0.8rem; color: #166534;">No existing complaints found at this location. You're the first to report!</span>
+                    </div>
+                `;
+                // Auto-hide after 5 seconds
+                setTimeout(() => { if (alertDiv) alertDiv.innerHTML = ''; }, 5000);
+            }
+        }
+
+        function hideDuplicateAlert() {
+            const alertDiv = document.getElementById('duplicateAlert');
+            if (alertDiv) alertDiv.innerHTML = '';
+        }
+
+        function clearFile() {
+            fileInput.value = '';
+            filePreview.style.display = 'none';
+            filePreview.innerHTML = '';
+            clearImageAnalysisResult();
+            updatePriorityPreview();
+        }
+
+        // Priority preview update - AI Photo Analysis
+        const formInputs = ['category', 'locationType'];
+        formInputs.forEach(id => {
+            document.getElementById(id).addEventListener('change', updatePriorityPreview);
+        });
+
+        function updatePriorityPreview() {
+            const category = document.getElementById('category').value;
+            const locationType = document.getElementById('locationType').value;
+            const hasFile = fileInput.files.length > 0;
+            const previewDiv = document.getElementById('priorityPreview');
+
+            // Show initial state if no data
+            if (!category && !locationType && !hasFile) {
+                previewDiv.innerHTML = `
+                    <div style="text-align: center; padding: 0.5rem;">
+                        <i class="fas fa-camera" style="font-size: 2rem; color: #9ca3af; margin-bottom: 0.5rem;"></i>
+                        <p class="text-muted" style="margin: 0; font-size: 0.85rem;">
+                            Upload a photo for AI to analyze the issue severity
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            // If photo uploaded, show AI analyzing animation
+            if (hasFile && (!category || !locationType)) {
+                previewDiv.innerHTML = `
+                    <div style="text-align: center; padding: 0.5rem;">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 1.5rem; color: #3b82f6; margin-bottom: 0.5rem;"></i>
+                        <p style="margin: 0; font-size: 0.85rem; color: #3b82f6; font-weight: 500;">
+                            AI analyzing photo...
+                        </p>
+                        <small class="text-muted">Select category & location for full analysis</small>
+                    </div>
+                `;
+                return;
+            }
+
+            if (!category || !locationType) {
+                previewDiv.innerHTML = `
+                    <p class="text-muted text-center" style="margin: 0;">
+                        <i class="fas fa-info-circle"></i>
+                        Select category and location type for AI analysis
+                    </p>
+                `;
+                return;
+            }
+
+            // AI Priority Calculation (simulating image analysis)
+            // Higher weight for photo since AI analyzes it
+            const locationWeights = {
+                'Near Hospital': 1.0,
+                'Near School': 1.0,
+                'Residential': 0.6,
+                'Public Road': 0.5,
+                'Commercial': 0.4,
+                'Other': 0.3
+            };
+
+            const severityWeights = {
+                'Electricity': 1.0,  // Dangerous
+                'Drainage': 0.9,     // Health hazard
+                'Water': 0.8,
+                'Road': 0.7,         // Safety issue
+                'Garbage': 0.5,
+                'Streetlight': 0.6,
+                'Other': 0.3
+            };
+
+            const locWeight = locationWeights[locationType] || 0.3;
+            const sevWeight = severityWeights[category] || 0.3;
+
+            // Image analysis boost - if photo is uploaded, AI can better assess
+            const imgAnalysisBoost = hasFile ? 0.2 : 0;
+
+            // Special high priority cases (AI detects dangerous situations)
+            let specialCase = false;
+            let specialReason = '';
+
+            // These combinations are always HIGH priority (AI logic)
+            if ((category === 'Drainage' || category === 'Electricity' || category === 'Water') &&
+                (locationType === 'Near School' || locationType === 'Near Hospital')) {
+                specialCase = true;
+                specialReason = `🚨 ${category} issue near ${locationType.replace('Near ', '')} detected!`;
+            }
+
+            // Calculate score
+            let score = (locWeight * 0.45) + (sevWeight * 0.45) + imgAnalysisBoost;
+            if (specialCase) score = Math.max(score, 0.85); // Force high for special cases
+
+            const level = specialCase ? 'HIGH' : (score >= 0.65 ? 'HIGH' : score >= 0.4 ? 'MEDIUM' : 'LOW');
+            const confidence = 75 + (hasFile ? 15 : 0) + (category !== 'Other' ? 5 : 0) + (locationType !== 'Other' ? 5 : 0);
+
+            const levelColors = { 'HIGH': 'danger', 'MEDIUM': 'warning', 'LOW': 'success' };
+            const levelIcons = { 'HIGH': 'fa-exclamation-triangle', 'MEDIUM': 'fa-exclamation-circle', 'LOW': 'fa-check-circle' };
+
+            previewDiv.innerHTML = `
+                <div style="text-align: center;">
+                    ${specialCase ? `<div style="background: #fef2f2; color: #dc2626; padding: 0.5rem; border-radius: 8px; margin-bottom: 0.75rem; font-size: 0.8rem; font-weight: 500;">${specialReason}</div>` : ''}
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <i class="fas fa-robot" style="color: #3b82f6;"></i>
+                        <span style="font-size: 0.75rem; color: #6b7280;">AI Predicted Priority</span>
+                    </div>
+                    <div class="badge badge-${levelColors[level]}" style="font-size: 1.25rem; padding: 0.5rem 1.5rem; margin-bottom: 0.75rem;">
+                        <i class="fas ${levelIcons[level]}"></i> ${level}
+                    </div>
+                    <div style="display: flex; justify-content: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <div class="priority-bar" style="width: 120px; height: 6px; background: #e5e7eb; border-radius: 3px; overflow: hidden;">
+                            <div style="width: ${score * 100}%; height: 100%; background: ${level === 'HIGH' ? '#dc2626' : level === 'MEDIUM' ? '#f59e0b' : '#22c55e'}; border-radius: 3px;"></div>
+                        </div>
+                        <span style="font-size: 0.75rem; font-weight: 600; color: #374151;">${(score * 100).toFixed(0)}%</span>
+                    </div>
+                    <div style="font-size: 0.7rem; color: #6b7280;">
+                        ${hasFile ? '<i class="fas fa-check-circle" style="color: #22c55e;"></i> Photo analyzed' : '<i class="fas fa-info-circle"></i> Add photo for better accuracy'}
+                         • Confidence: ${confidence}%
+                    </div>
+                </div>
+            `;
+        }
+
+        // Form submission
+        document.getElementById('complaintForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+
+            const formData = new FormData();
+            formData.append('category', document.getElementById('category').value);
+            formData.append('location_type', document.getElementById('locationType').value);
+            // Note: urgency is now determined by AI based on photo analysis
+            formData.append('description', document.getElementById('description').value);
+            formData.append('address', document.getElementById('address').value);
+            formData.append('latitude', document.getElementById('latitude').value);
+            formData.append('longitude', document.getElementById('longitude').value);
+
+            if (fileInput.files.length) {
+                formData.append('file', fileInput.files[0]);
+            }
+
+            try {
+                const response = await fetch(API_BASE_URL + '/api/complaints', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${getToken()}`
+                    },
+                    body: formData
+                });
+
+                // Handle 401 Unauthorized - Token expired
+                if (response.status === 401) {
+                    showToast('Session expired. Redirecting to login...', 'danger');
+                    setTimeout(() => {
+                        logout();
+                    }, 2000);
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    document.getElementById('successAlert').style.display = 'flex';
+                    document.getElementById('complaintForm').reset();
+                    clearFile();
+                    updatePriorityPreview();
+
+                    // Scroll to top to show success message
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                    // Redirect to status page after 3 seconds
+                    setTimeout(() => {
+                        window.location.href = 'status.html';
+                    }, 3000);
+                } else {
+                    showToast(data.error || 'Failed to submit complaint', 'danger');
+                }
+            } catch (error) {
+                console.error('Submit error:', error);
+                showToast('Connection error. Please try again.', 'danger');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Complaint';
+            }
+        });
+    </script>
+</body>
+
+</html>

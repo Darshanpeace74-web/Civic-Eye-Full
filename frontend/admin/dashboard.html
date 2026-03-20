@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Admin Dashboard - Civic Eye">
+    <title>Admin Dashboard - Civic Eye</title>
+    <script>
+        // IMMEDIATE AUTH CHECK - runs before page renders
+        if (localStorage.getItem('ADMIN_LOGGED_IN') !== 'YES') {
+            window.location.replace('login.html');
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="#" class="sidebar-brand">
+                    <div class="sidebar-brand-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    Civic Eye
+                </a>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="sidebar-nav-item active" data-view="overview">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Dashboard
+                </a>
+                <a href="#" class="sidebar-nav-item" data-view="complaints">
+                    <i class="fas fa-list-alt"></i>
+                    All Complaints
+                </a>
+            </nav>
+            <div style="position: absolute; bottom: 1rem; left: 0; right: 0; padding: 0 1.5rem;">
+                <div
+                    style="display: flex; align-items: center; gap: 0.75rem; color: rgba(255,255,255,0.7); font-size: 0.875rem;">
+                    <div class="user-avatar" id="adminAvatar" style="width: 36px; height: 36px; font-size: 0.875rem;">A
+                    </div>
+                    <div>
+                        <div id="adminName" style="font-weight: 500; color: white;">Admin</div>
+                        <small>Administrator</small>
+                    </div>
+                </div>
+                <button class="btn btn-secondary btn-sm" style="width: 100%; margin-top: 1rem;" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Overview View - Side by Side Layout -->
+            <div id="overviewView" class="view-content">
+                <div class="page-header" style="white-space: nowrap;">
+                    <h1>Dashboard Overview</h1>
+                    <p style="white-space: nowrap;">Monitor and manage all civic complaints</p>
+                </div>
+
+                <!-- Two Column Layout: Map on RIGHT, Cards on LEFT -->
+                <div
+                    style="display: flex; flex-direction: row; gap: 1.5rem; height: calc(100vh - 180px); min-height: 550px;">
+
+                    <!-- LEFT COLUMN: Summary Cards + High Priority List (ORDER: 1) -->
+                    <div
+                        style="width: 340px; flex-shrink: 0; display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; order: 1;">
+
+                        <!-- Stats Cards (2x2 Grid) -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                            <div class="stat-card" style="padding: 1rem;">
+                                <div class="stat-card-icon primary" style="width: 40px; height: 40px;">
+                                    <i class="fas fa-file-alt"></i>
+                                </div>
+                                <div class="stat-card-info">
+                                    <h3 id="totalCount" style="font-size: 1.5rem;">-</h3>
+                                    <p style="font-size: 0.75rem;">Total</p>
+                                </div>
+                            </div>
+                            <div class="stat-card" style="padding: 1rem;">
+                                <div class="stat-card-icon danger" style="width: 40px; height: 40px;">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <div class="stat-card-info">
+                                    <h3 id="highPriorityCount" style="font-size: 1.5rem;">-</h3>
+                                    <p style="font-size: 0.75rem;">High Priority</p>
+                                </div>
+                            </div>
+                            <div class="stat-card" style="padding: 1rem;">
+                                <div class="stat-card-icon warning" style="width: 40px; height: 40px;">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="stat-card-info">
+                                    <h3 id="pendingCount" style="font-size: 1.5rem;">-</h3>
+                                    <p style="font-size: 0.75rem;">Pending</p>
+                                </div>
+                            </div>
+                            <div class="stat-card" style="padding: 1rem;">
+                                <div class="stat-card-icon success" style="width: 40px; height: 40px;">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="stat-card-info">
+                                    <h3 id="resolvedCount" style="font-size: 1.5rem;">-</h3>
+                                    <p style="font-size: 0.75rem;">Resolved</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- High Priority List -->
+                        <div class="card" style="flex: 1; overflow: hidden; display: flex; flex-direction: column;">
+                            <div class="card-header"
+                                style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem;">
+                                <h3 style="font-size: 0.9rem;"><i class="fas fa-fire" style="color: var(--danger);"></i>
+                                    High Priority</h3>
+                                <a href="#" class="btn btn-sm btn-secondary" onclick="switchView('complaints')"
+                                    style="font-size: 0.7rem; padding: 0.25rem 0.5rem;">View All</a>
+                            </div>
+                            <div class="card-body" id="highPriorityList"
+                                style="flex: 1; overflow-y: auto; padding: 0.75rem;">
+                                <div class="text-center" style="padding: 2rem;">
+                                    <div class="spinner" style="margin: 0 auto;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN: Full-Size Map (ORDER: 2 - appears on RIGHT) -->
+                    <div style="flex: 1; display: flex; flex-direction: column; min-width: 0; order: 2;">
+                        <!-- Map Header with Legend -->
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; padding: 0 0.25rem;">
+                            <h3 style="font-size: 1rem; font-weight: 600; color: #1f2937; margin: 0;">
+                                <i class="fas fa-map-marked-alt" style="color: #3b82f6;"></i> Civic Issues Map
+                            </h3>
+                            <div style="display: flex; gap: 0.75rem; align-items: center; font-size: 0.7rem;">
+                                <span style="display: flex; align-items: center; gap: 0.25rem;">
+                                    <span
+                                        style="width: 8px; height: 8px; background: #dc2626; border-radius: 50%;"></span>
+                                    High
+                                </span>
+                                <span style="display: flex; align-items: center; gap: 0.25rem;">
+                                    <span
+                                        style="width: 8px; height: 8px; background: #f59e0b; border-radius: 50%;"></span>
+                                    Medium
+                                </span>
+                                <span style="display: flex; align-items: center; gap: 0.25rem;">
+                                    <span
+                                        style="width: 8px; height: 8px; background: #22c55e; border-radius: 50%;"></span>
+                                    Resolved
+                                </span>
+                                <span id="mapMarkerCount" style="color: #6b7280; font-weight: 500;"></span>
+                            </div>
+                        </div>
+
+                        <!-- Map Container - FULL SIZE with explicit height -->
+                        <div id="dashboardMap"
+                            style="flex: 1; width: 100%; min-height: 500px; background: #e5e7eb; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); position: relative;">
+                            <!-- Loading indicator (will be replaced when map loads) -->
+                            <div id="mapLoadingIndicator"
+                                style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; z-index: 1000;">
+                                <div class="spinner" style="margin: 0 auto 1rem;"></div>
+                                <p style="color: #6b7280; font-size: 0.875rem;">Loading map...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Complaints View -->
+            <div id="complaintsView" class="view-content" style="display: none;">
+                <div class="page-header" style="white-space: nowrap;">
+                    <h1>All Complaints</h1>
+                    <p style="white-space: nowrap;">Manage and respond to citizen complaints</p>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>Status:</label>
+                        <select id="filterStatus">
+                            <option value="">All Status</option>
+                            <option value="Submitted">Submitted</option>
+                            <option value="Reviewed">Reviewed</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Resolved">Resolved</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Priority:</label>
+                        <select id="filterPriority">
+                            <option value="">All Priority</option>
+                            <option value="HIGH">High</option>
+                            <option value="MEDIUM">Medium</option>
+                            <option value="LOW">Low</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Category:</label>
+                        <select id="filterCategory">
+                            <option value="">All Categories</option>
+                            <option value="Electricity">Electricity</option>
+                            <option value="Drainage">Drainage</option>
+                            <option value="Road">Road</option>
+                            <option value="Garbage">Garbage</option>
+                            <option value="Water">Water</option>
+                            <option value="Streetlight">Streetlight</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary btn-sm" onclick="loadAllComplaints()">
+                        <i class="fas fa-search"></i> Apply
+                    </button>
+                </div>
+
+                <!-- Complaints Table -->
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Category</th>
+                                <th>Location</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Submitted</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="complaintsTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center" style="padding: 2rem;">
+                                    <div class="spinner" style="margin: 0 auto;"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Map View - Google Maps Style -->
+            <div id="mapView" class="view-content" style="display: none;">
+                <div class="page-header" style="margin-bottom: 1rem;">
+                    <h1><i class="fas fa-map-marked-alt"></i> Civic Issues Map</h1>
+                    <p>Interactive map view of all reported complaints</p>
+                </div>
+
+                <!-- Map Legend Panel -->
+                <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+                    <div
+                        style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                        <span
+                            style="display: inline-block; width: 14px; height: 14px; background: #dc2626; border-radius: 50%; border: 2px solid white; box-shadow: 0 1px 3px rgba(0,0,0,0.3);"></span>
+                        <span style="font-weight: 500; color: #333;">High Priority</span>
+                    </div>
+                    <div
+                        style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                        <span
+                            style="display: inline-block; width: 14px; height: 14px; background: #f59e0b; border-radius: 50%; border: 2px solid white; box-shadow: 0 1px 3px rgba(0,0,0,0.3);"></span>
+                        <span style="font-weight: 500; color: #333;">Medium Priority</span>
+                    </div>
+                    <div
+                        style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                        <span
+                            style="display: inline-block; width: 14px; height: 14px; background: #22c55e; border-radius: 50%; border: 2px solid white; box-shadow: 0 1px 3px rgba(0,0,0,0.3);"></span>
+                        <span style="font-weight: 500; color: #333;">Low Priority / Resolved</span>
+                    </div>
+                </div>
+
+                <!-- Map Container -->
+                <div class="card" style="overflow: hidden;">
+                    <div class="card-body" style="padding: 0; position: relative;">
+                        <div id="map"
+                            style="height: calc(100vh - 300px); min-height: 500px; border-radius: var(--radius-lg);">
+                        </div>
+
+                        <!-- Map Controls Overlay -->
+                        <div id="mapStats"
+                            style="position: absolute; top: 1rem; right: 1rem; background: white; padding: 0.75rem 1rem; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.15); font-size: 0.875rem; z-index: 1000;">
+                            <strong id="markerCount">0</strong> complaints mapped
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Complaint Detail Modal -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-file-alt"></i> Complaint Details</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalContent">
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Status Modal -->
+    <div class="modal-overlay" id="updateModal">
+        <div class="modal" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit"></i> Update Complaint</h3>
+                <button class="modal-close" onclick="closeUpdateModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="updateForm">
+                    <input type="hidden" id="updateComplaintId">
+
+                    <div class="form-group">
+                        <label class="form-label">Update Status</label>
+                        <select id="updateStatus" class="form-select" required>
+                            <option value="Submitted">Submitted</option>
+                            <option value="Reviewed">Reviewed</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Resolved">Resolved</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Resolution Timeline (days)</label>
+                        <input type="number" id="updateDays" class="form-input" min="1" max="90" placeholder="e.g., 3">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Response Message</label>
+                        <textarea id="updateMessage" class="form-textarea"
+                            placeholder="Enter a message for the citizen..."></textarea>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-envelope alert-icon"></i>
+                        The citizen will receive an email notification with this update.
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeUpdateModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="submitUpdate()">
+                    <i class="fas fa-save"></i> Save & Notify
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="../js/utils.js"></script>
+    <script>
+        // ============================================================
+        // HACKATHON DASHBOARD - Auth already checked in HEAD section
+        // ============================================================
+
+        // Load admin name for display
+        const adminName = localStorage.getItem('adminUsername') || 'Admin';
+        document.getElementById('adminName').textContent = adminName;
+        document.getElementById('adminAvatar').textContent = adminName.charAt(0).toUpperCase();
+
+        // Global state
+        let allComplaints = [];
+        let map = null;
+        let markers = [];
+
+        // Initialize dashboard
+        loadDashboardStats();
+        loadHighPriorityComplaints();
+
+        // Initialize map AFTER page fully loaded (fix for map not showing)
+        window.addEventListener('load', function () {
+            setTimeout(function () {
+                initDashboardMap();
+            }, 300);
+        });
+
+        // Also try immediate initialization as backup
+        setTimeout(function () {
+            if (!map) initDashboardMap();
+        }, 500);
+
+        // View switching
+        document.querySelectorAll('.sidebar-nav-item').forEach(item => {
+            item.addEventListener('click', function (e) {
+                e.preventDefault();
+                const view = this.dataset.view;
+                switchView(view);
+            });
+        });
+
+        function switchView(view) {
+            // Update nav
+            document.querySelectorAll('.sidebar-nav-item').forEach(item => {
+                item.classList.toggle('active', item.dataset.view === view);
+            });
+
+            // Show view
+            document.querySelectorAll('.view-content').forEach(v => {
+                v.style.display = 'none';
+            });
+            document.getElementById(view + 'View').style.display = 'block';
+
+            // Load view data
+            if (view === 'complaints') {
+                loadAllComplaints();
+            } else if (view === 'map') {
+                initMap();
+            }
+        }
+
+        async function loadDashboardStats() {
+            try {
+                const { data } = await apiRequest('/api/admin/stats');
+
+                document.getElementById('totalCount').textContent = data.stats.total;
+                document.getElementById('highPriorityCount').textContent = data.stats.by_priority.HIGH || 0;
+                document.getElementById('pendingCount').textContent =
+                    (data.stats.by_status.Submitted || 0) + (data.stats.by_status.Reviewed || 0);
+                document.getElementById('resolvedCount').textContent = data.stats.by_status.Resolved || 0;
+            } catch (error) {
+                console.error('Stats error:', error);
+            }
+        }
+
+        async function loadHighPriorityComplaints() {
+            try {
+                const { data } = await apiRequest('/api/admin/complaints?priority=HIGH&limit=5');
+
+                const container = document.getElementById('highPriorityList');
+
+                if (data.complaints.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center text-muted" style="padding: 2rem;">
+                            <i class="fas fa-check-circle" style="font-size: 2rem; color: var(--success);"></i>
+                            <p style="margin-top: 0.5rem;">No high priority complaints!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = data.complaints.map(c => `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-bottom: 1px solid var(--gray-100);">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <i class="${getCategoryIcon(c.category)}" style="font-size: 1.5rem; color: var(--primary);"></i>
+                            <div>
+                                <strong>${c.category}</strong> - ${truncateText(c.description, 50)}
+                                <div style="font-size: 0.875rem; color: var(--gray-500);">
+                                    <i class="fas fa-user"></i> ${c.user_name} &bull; 
+                                    <i class="fas fa-clock"></i> ${formatRelativeTime(c.created_at)}
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <span class="badge ${getStatusBadgeClass(c.status)}">${c.status}</span>
+                            <button class="btn btn-sm btn-primary" onclick="showDetail(${c.id})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Load error:', error);
+            }
+        }
+
+        async function loadAllComplaints() {
+            const status = document.getElementById('filterStatus').value;
+            const priority = document.getElementById('filterPriority').value;
+            const category = document.getElementById('filterCategory').value;
+
+            let url = '/api/admin/complaints?';
+            if (status) url += `status=${status}&`;
+            if (priority) url += `priority=${priority}&`;
+            if (category) url += `category=${category}&`;
+
+            try {
+                const { data } = await apiRequest(url);
+                allComplaints = data.complaints;
+
+                const tbody = document.getElementById('complaintsTableBody');
+
+                if (allComplaints.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="text-center" style="padding: 2rem;">
+                                <i class="fas fa-inbox" style="font-size: 2rem; color: var(--gray-300);"></i>
+                                <p class="text-muted">No complaints found</p>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                tbody.innerHTML = allComplaints.map(c => `
+                    <tr>
+                        <td><strong>#${c.id}</strong></td>
+                        <td>
+                            <span style="display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="${getCategoryIcon(c.category)}" style="color: var(--primary);"></i>
+                                ${c.category}
+                            </span>
+                        </td>
+                        <td>${c.location_type}</td>
+                        <td>
+                            <span class="badge ${getPriorityBadgeClass(c.priority_level)}">${c.priority_level}</span>
+                            <div style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.25rem;">
+                                ${(c.priority_score * 100).toFixed(0)}%
+                            </div>
+                        </td>
+                        <td><span class="badge ${getStatusBadgeClass(c.status)}">${c.status}</span></td>
+                        <td style="font-size: 0.875rem;">${formatDate(c.created_at)}</td>
+                        <td>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <button class="btn btn-sm btn-secondary" onclick="showDetail(${c.id})" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-sm btn-primary" onclick="openUpdateModal(${c.id})" title="Update">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.error('Load error:', error);
+            }
+        }
+
+        // Initialize embedded dashboard map (Google Maps style)
+        function initDashboardMap() {
+            const mapElement = document.getElementById('dashboardMap');
+            if (!mapElement) {
+                console.error('Map container not found');
+                return;
+            }
+
+            // Ensure container has dimensions before initializing
+            const rect = mapElement.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) {
+                console.log('Map container has no dimensions, retrying in 500ms...');
+                setTimeout(initDashboardMap, 500);
+                return;
+            }
+
+            // Remove existing map if any
+            if (map) {
+                try {
+                    map.remove();
+                } catch (e) {
+                    console.log('Map cleanup:', e);
+                }
+                map = null;
+            }
+
+            console.log('Initializing Leaflet map...');
+
+            try {
+                // Create map with proper options
+                map = L.map('dashboardMap', {
+                    zoomControl: true,
+                    preferCanvas: true  // Better performance
+                }).setView([20.5937, 78.9629], 5);  // Center on India
+
+                // Use CartoDB Voyager for Google Maps-like appearance
+                const tileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+                    subdomains: 'abcd',
+                    maxZoom: 19
+                });
+
+                // Handle tile loading events
+                tileLayer.on('loading', function () {
+                    console.log('Map tiles loading...');
+                });
+
+                tileLayer.on('load', function () {
+                    console.log('Map tiles loaded successfully!');
+                });
+
+                tileLayer.on('tileerror', function (error) {
+                    console.error('Tile load error:', error);
+                });
+
+                tileLayer.addTo(map);
+
+                // Force map to recalculate size multiple times (fixes flex container issues)
+                setTimeout(function () {
+                    if (map) {
+                        map.invalidateSize(true);
+                        console.log('Map size invalidated (100ms)');
+                    }
+                }, 100);
+
+                setTimeout(function () {
+                    if (map) {
+                        map.invalidateSize(true);
+                        console.log('Map size invalidated (300ms)');
+                    }
+                }, 300);
+
+                setTimeout(function () {
+                    if (map) {
+                        map.invalidateSize(true);
+                        console.log('Map size invalidated (1000ms)');
+                    }
+                }, 1000);
+
+                // Use ResizeObserver for dynamic container sizing
+                if (typeof ResizeObserver !== 'undefined') {
+                    const resizeObserver = new ResizeObserver(function () {
+                        if (map) {
+                            map.invalidateSize(true);
+                        }
+                    });
+                    resizeObserver.observe(mapElement);
+                }
+
+                // Load markers
+                loadDashboardMapMarkers();
+
+                console.log('Map initialized successfully!');
+
+            } catch (error) {
+                console.error('Map initialization error:', error);
+                mapElement.innerHTML = `
+                    <div style="display: flex; align-items: center; justify-content: center; height: 100%; background: #f3f4f6;">
+                        <div style="text-align: center; color: #6b7280;">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                            <p>Map failed to load. <a href="#" onclick="initDashboardMap(); return false;">Retry</a></p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Load markers onto the dashboard map
+        async function loadDashboardMapMarkers() {
+            // Clear existing markers
+            markers.forEach(m => map.removeLayer(m));
+            markers = [];
+
+            // Mock data for hackathon demo (Indian cities)
+            const mockComplaints = [
+                { id: 1, category: 'Roads & Traffic', priority_level: 'HIGH', status: 'Submitted', location_type: 'Near Main Market, Delhi', latitude: 28.6139, longitude: 77.2090, description: 'Large pothole causing accidents' },
+                { id: 2, category: 'Water & Drainage', priority_level: 'MEDIUM', status: 'In Progress', location_type: 'Sector 5, Noida', latitude: 28.5355, longitude: 77.3910, description: 'Blocked drainage causing flooding' },
+                { id: 3, category: 'Garbage & Sanitation', priority_level: 'HIGH', status: 'Submitted', location_type: 'Near Hospital, Mumbai', latitude: 19.0760, longitude: 72.8777, description: 'Garbage overflow on street' },
+                { id: 4, category: 'Streetlights', priority_level: 'LOW', status: 'Resolved', location_type: 'Park Area, Bangalore', latitude: 12.9716, longitude: 77.5946, description: 'Streetlight not working' },
+                { id: 5, category: 'Public Safety', priority_level: 'HIGH', status: 'Reviewed', location_type: 'School Zone, Kolkata', latitude: 22.5726, longitude: 88.3639, description: 'Broken safety railing' },
+                { id: 6, category: 'Noise Pollution', priority_level: 'MEDIUM', status: 'In Progress', location_type: 'Industrial Area, Chennai', latitude: 13.0827, longitude: 80.2707, description: 'Factory noise at night' },
+                { id: 7, category: 'Parks & Gardens', priority_level: 'LOW', status: 'Submitted', location_type: 'Central Park, Hyderabad', latitude: 17.3850, longitude: 78.4867, description: 'Park benches broken' }
+            ];
+
+            // Try to fetch real data, fall back to mock
+            let complaints = mockComplaints;
+            try {
+                const { data } = await apiRequest('/api/admin/complaints');
+                if (data?.complaints?.filter(c => c.latitude && c.longitude).length > 0) {
+                    complaints = data.complaints;
+                }
+            } catch (e) {
+                console.log('Using mock data for map');
+            }
+
+            // Add markers
+            complaints.forEach(c => {
+                if (c.latitude && c.longitude) {
+                    const icon = createMarkerIcon(c.priority_level, c.category);
+                    const marker = L.marker([c.latitude, c.longitude], { icon }).addTo(map);
+
+                    // Google Maps-style popup
+                    const popupContent = `
+                        <div style="min-width: 220px; font-family: 'Inter', sans-serif;">
+                            <div style="font-weight: 600; color: #1f2937; font-size: 0.95rem; margin-bottom: 0.25rem;">${c.category}</div>
+                            <div style="font-size: 0.8rem; color: #6b7280; margin-bottom: 0.5rem;">${c.location_type || 'Unknown'}</div>
+                            <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+                                <span style="display: inline-block; padding: 0.2rem 0.5rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 500; background: ${c.priority_level === 'HIGH' ? '#fef2f2' : c.priority_level === 'MEDIUM' ? '#fffbeb' : '#f0fdf4'}; color: ${c.priority_level === 'HIGH' ? '#dc2626' : c.priority_level === 'MEDIUM' ? '#f59e0b' : '#22c55e'};">${c.priority_level}</span>
+                                <span style="display: inline-block; padding: 0.2rem 0.5rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 500; background: #f3f4f6; color: #374151;">${c.status}</span>
+                            </div>
+                            ${c.description ? `<p style="font-size: 0.8rem; color: #4b5563; margin: 0;">${c.description.substring(0, 80)}${c.description.length > 80 ? '...' : ''}</p>` : ''}
+                        </div>
+                    `;
+
+                    marker.bindPopup(popupContent, { maxWidth: 280 });
+                    markers.push(marker);
+                }
+            });
+
+            // Update marker count
+            const countEl = document.getElementById('mapMarkerCount');
+            if (countEl) {
+                countEl.textContent = `${markers.length} issues mapped`;
+            }
+
+            // Fit bounds
+            if (markers.length > 0) {
+                const group = L.featureGroup(markers);
+                map.fitBounds(group.getBounds().pad(0.1));
+            }
+        }
+
+        // Keep old initMap for backwards compatibility
+        function initMap() {
+            initDashboardMap();
+        }
+
+        // Create custom marker icon with VISIBLE LABEL (like Google Maps restaurant names)
+        function createMarkerIcon(priority, category, showLabel = true) {
+            const colors = {
+                'HIGH': { bg: '#dc2626', border: '#b91c1c', label: 'High Priority' },
+                'MEDIUM': { bg: '#f59e0b', border: '#d97706', label: 'Pending' },
+                'LOW': { bg: '#22c55e', border: '#16a34a', label: 'Resolved' }
+            };
+            const color = colors[priority] || colors['LOW'];
+
+            // Category icons
+            const icons = {
+                'Roads & Traffic': 'fa-road',
+                'Water & Drainage': 'fa-water',
+                'Garbage & Sanitation': 'fa-trash',
+                'Streetlights': 'fa-lightbulb',
+                'Public Safety': 'fa-shield-alt',
+                'Parks & Gardens': 'fa-tree',
+                'Noise Pollution': 'fa-volume-up',
+                'Other': 'fa-exclamation'
+            };
+            const iconClass = icons[category] || 'fa-exclamation';
+
+            // Short category label
+            const shortCategory = category.split(' ')[0] || 'Issue';
+            const labelText = `${shortCategory} – ${color.label}`;
+
+            // Google Maps-style marker with label
+            return L.divIcon({
+                html: `
+                    <div style="position: relative; display: flex; flex-direction: column; align-items: center;">
+                        <!-- Pin Icon -->
+                        <div style="width: 32px; height: 32px; background: ${color.bg}; border: 3px solid white; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: 0 3px 8px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center;">
+                            <i class="fas ${iconClass}" style="color: white; font-size: 12px; transform: rotate(45deg);"></i>
+                        </div>
+                        <!-- Visible Label (like Google Maps) -->
+                        <div style="position: absolute; top: 36px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: white; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; color: #374151; box-shadow: 0 1px 4px rgba(0,0,0,0.15); border-left: 3px solid ${color.bg};">
+                            ${labelText}
+                        </div>
+                    </div>
+                `,
+                className: 'custom-marker-with-label',
+                iconSize: [32, 60],
+                iconAnchor: [16, 32],
+                popupAnchor: [0, -32]
+            });
+        }
+
+        async function loadMapMarkers() {
+            try {
+                const { data } = await apiRequest('/api/admin/complaints');
+
+                // Clear existing markers
+                markers.forEach(m => map.removeLayer(m));
+                markers = [];
+
+                // Also add some mock data for demo if no GPS data
+                let complaints = data?.complaints || [];
+
+                // If no real GPS data, add mock complaints for demo
+                if (complaints.filter(c => c.latitude && c.longitude).length === 0) {
+                    complaints = [
+                        { id: 1, category: 'Roads & Traffic', priority_level: 'HIGH', status: 'Submitted', location_type: 'Near Main Market', latitude: 28.6139, longitude: 77.2090, description: 'Large pothole causing accidents' },
+                        { id: 2, category: 'Water & Drainage', priority_level: 'MEDIUM', status: 'In Progress', location_type: 'Sector 5 Colony', latitude: 28.5355, longitude: 77.3910, description: 'Blocked drainage causing flooding' },
+                        { id: 3, category: 'Garbage & Sanitation', priority_level: 'HIGH', status: 'Submitted', location_type: 'Near Hospital', latitude: 19.0760, longitude: 72.8777, description: 'Garbage overflow on street' },
+                        { id: 4, category: 'Streetlights', priority_level: 'LOW', status: 'Resolved', location_type: 'Park Area', latitude: 12.9716, longitude: 77.5946, description: 'Streetlight not working' },
+                        { id: 5, category: 'Public Safety', priority_level: 'HIGH', status: 'Reviewed', location_type: 'School Zone', latitude: 22.5726, longitude: 88.3639, description: 'Broken safety railing' }
+                    ];
+                }
+
+                // Add markers
+                let markerCount = 0;
+                complaints.forEach(c => {
+                    if (c.latitude && c.longitude) {
+                        const icon = createMarkerIcon(c.priority_level, c.category);
+                        const marker = L.marker([c.latitude, c.longitude], { icon }).addTo(map);
+
+                        // Google Maps-style popup
+                        const popupContent = `
+                            <div style="min-width: 250px; font-family: 'Inter', sans-serif;">
+                                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+                                    <div style="width: 36px; height: 36px; border-radius: 8px; background: ${c.priority_level === 'HIGH' ? '#fef2f2' : c.priority_level === 'MEDIUM' ? '#fffbeb' : '#f0fdf4'}; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-exclamation-circle" style="color: ${c.priority_level === 'HIGH' ? '#dc2626' : c.priority_level === 'MEDIUM' ? '#f59e0b' : '#22c55e'};"></i>
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 600; color: #1f2937; font-size: 0.95rem;">${c.category}</div>
+                                        <div style="font-size: 0.8rem; color: #6b7280;">${c.location_type || 'Unknown Location'}</div>
+                                    </div>
+                                </div>
+                                <div style="display: flex; gap: 0.5rem; margin-bottom: 0.75rem;">
+                                    <span style="display: inline-block; padding: 0.25rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; background: ${c.priority_level === 'HIGH' ? '#fef2f2' : c.priority_level === 'MEDIUM' ? '#fffbeb' : '#f0fdf4'}; color: ${c.priority_level === 'HIGH' ? '#dc2626' : c.priority_level === 'MEDIUM' ? '#f59e0b' : '#22c55e'};">${c.priority_level}</span>
+                                    <span style="display: inline-block; padding: 0.25rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; background: #f3f4f6; color: #374151;">${c.status}</span>
+                                </div>
+                                ${c.description ? `<p style="font-size: 0.85rem; color: #4b5563; margin: 0 0 0.75rem;">${c.description.substring(0, 100)}${c.description.length > 100 ? '...' : ''}</p>` : ''}
+                                <button onclick="showDetail(${c.id})" style="width: 100%; padding: 0.5rem; background: #3b82f6; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 500; font-size: 0.875rem;">
+                                    <i class="fas fa-eye"></i> View Details
+                                </button>
+                            </div>
+                        `;
+
+                        marker.bindPopup(popupContent, {
+                            maxWidth: 300,
+                            className: 'custom-popup'
+                        });
+
+                        markers.push(marker);
+                        markerCount++;
+                    }
+                });
+
+                // Update marker count
+                document.getElementById('markerCount').textContent = markerCount;
+
+                // Fit bounds if markers exist
+                if (markers.length > 0) {
+                    const group = L.featureGroup(markers);
+                    map.fitBounds(group.getBounds().pad(0.1));
+                }
+            } catch (error) {
+                console.error('Map error:', error);
+                // Show demo markers even on error
+                document.getElementById('markerCount').textContent = '5 (demo)';
+            }
+        }
+
+        async function showDetail(id) {
+            const modal = document.getElementById('detailModal');
+            const content = document.getElementById('modalContent');
+
+            content.innerHTML = `
+                <div class="text-center" style="padding: 2rem;">
+                    <div class="spinner" style="margin: 0 auto;"></div>
+                </div>
+            `;
+
+            modal.classList.add('active');
+
+            try {
+                const { response, data } = await apiRequest(`/api/admin/complaints/${id}`);
+
+                if (response.ok) {
+                    const c = data.complaint;
+
+                    content.innerHTML = `
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                            <div>
+                                <div style="margin-bottom: 1.5rem;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                        <span style="font-size: 0.875rem; color: var(--gray-500);">Complaint #${c.id}</span>
+                                        <div style="display: flex; gap: 0.5rem;">
+                                            <span class="badge ${getPriorityBadgeClass(c.priority_level)}">${c.priority_level}</span>
+                                            <span class="badge ${getStatusBadgeClass(c.status)}">${c.status}</span>
+                                        </div>
+                                    </div>
+                                    <h4 style="margin-top: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                                        <i class="${getCategoryIcon(c.category)}" style="color: var(--primary);"></i>
+                                        ${c.category}
+                                    </h4>
+                                </div>
+                                
+                                <div style="margin-bottom: 1rem;">
+                                    <label class="form-label">Description</label>
+                                    <p style="margin: 0; color: var(--gray-700);">${c.description}</p>
+                                </div>
+                                
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                    <div>
+                                        <label class="form-label">Location Type</label>
+                                        <p style="margin: 0;">${c.location_type}</p>
+                                    </div>
+                                    <div>
+                                        <label class="form-label">Urgency</label>
+                                        <p style="margin: 0;">${c.urgency}</p>
+                                    </div>
+                                </div>
+                                
+                                ${c.address ? `
+                                    <div style="margin-top: 1rem;">
+                                        <label class="form-label">Address</label>
+                                        <p style="margin: 0;">${c.address}</p>
+                                    </div>
+                                ` : ''}
+                            </div>
+                            
+                            <div>
+                                <div style="margin-bottom: 1rem;">
+                                    <label class="form-label">Citizen Information</label>
+                                    <div style="padding: 1rem; background: var(--gray-50); border-radius: var(--radius);">
+                                        <strong>${c.user_name}</strong><br>
+                                        <a href="mailto:${c.user_email}">${c.user_email}</a>
+                                    </div>
+                                </div>
+                                
+                                <div style="margin-bottom: 1rem;">
+                                    <label class="form-label">Priority Score</label>
+                                    <div class="priority-score">
+                                        <div class="priority-bar" style="width: 100%;">
+                                            <div class="priority-bar-fill ${c.priority_level.toLowerCase()}" style="width: ${c.priority_score * 100}%;"></div>
+                                        </div>
+                                        <span style="font-weight: 600;">${(c.priority_score * 100).toFixed(0)}%</span>
+                                    </div>
+                                    <small class="text-muted">Confidence: ${c.priority_confidence}%</small>
+                                </div>
+                                
+                                <div style="margin-bottom: 1rem;">
+                                    <label class="form-label">Submitted</label>
+                                    <p style="margin: 0; font-size: 0.875rem;">${formatDate(c.created_at)}</p>
+                                </div>
+                                
+                                ${c.latitude && c.longitude ? `
+                                    <div>
+                                        <label class="form-label">GPS Coordinates</label>
+                                        <p style="margin: 0; font-size: 0.875rem;">
+                                            ${c.latitude.toFixed(6)}, ${c.longitude.toFixed(6)}
+                                            <a href="https://maps.google.com/?q=${c.latitude},${c.longitude}" target="_blank" style="margin-left: 0.5rem;">
+                                                <i class="fas fa-external-link-alt"></i>
+                                            </a>
+                                        </p>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                        
+                        ${c.admin_response ? `
+                            <div class="alert alert-success" style="margin-top: 1.5rem;">
+                                <i class="fas fa-comment-alt alert-icon"></i>
+                                <div>
+                                    <strong>Previous Response</strong>
+                                    <p style="margin: 0.25rem 0 0;">${c.admin_response}</p>
+                                </div>
+                            </div>
+                        ` : ''}
+                        
+                        <div id="phase2Section" style="margin-top: 1.5rem; padding: 1rem; background: #eff6ff; border-radius: 8px; border: 1px solid #bfdbfe; ${['Pending', 'Submitted', 'Reviewed', 'Rework Required'].includes(c.status) ? '' : 'display: none;'}">
+                            <h5 style="margin-bottom: 0.75rem;"><i class="fas fa-user-plus"></i> Assign Field Worker</h5>
+                            <div style="display: flex; gap: 0.75rem; align-items: flex-end;">
+                                <div style="flex: 1;">
+                                    <label class="form-label" style="font-size: 0.75rem;">Worker Name</label>
+                                    <input type="text" id="labourNameInput" class="form-input" placeholder="e.g. John Doe" style="padding: 0.5rem;">
+                                </div>
+                                <div style="width: 100px;">
+                                    <label class="form-label" style="font-size: 0.75rem;">Deadline (Days)</label>
+                                    <input type="number" id="deadlineInput" class="form-input" value="3" min="1" style="padding: 0.5rem;">
+                                </div>
+                                <button class="btn btn-primary btn-sm" onclick="handleAssign(${c.id})">Assign</button>
+                            </div>
+                        </div>
+
+                        <div id="phase4Section" style="margin-top: 1.5rem; padding: 1rem; background: #fff7ed; border-radius: 8px; border: 1px solid #ffedd5; ${c.status === 'Work Completed' ? '' : 'display: none;'}">
+                            <h5 style="margin-bottom: 0.75rem;"><i class="fas fa-check-double"></i> Verify Completed Work</h5>
+                            ${c.after_image_path ? `
+                                <div style="margin-bottom: 1rem;">
+                                    <label class="form-label" style="font-size: 0.75rem;">After-fix Proof</label>
+                                    <img src="${API_BASE_URL}/${c.after_image_path}" style="width: 100%; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                                </div>
+                            ` : ''}
+                            <div class="form-group">
+                                <label class="form-label" style="font-size: 0.75rem;">Verification Notes</label>
+                                <textarea id="verifyNotes" class="form-textarea" placeholder="Reason for approval or rejection..." style="min-height: 60px;"></textarea>
+                            </div>
+                            <div style="display: flex; gap: 0.75rem;">
+                                <button class="btn btn-success btn-sm" style="flex: 1;" onclick="handleVerify(${c.id}, 'Approved')">
+                                    <i class="fas fa-check"></i> Approve & Resolve
+                                </button>
+                                <button class="btn btn-danger btn-sm" style="flex: 1;" onclick="handleVerify(${c.id}, 'Rejected')">
+                                    <i class="fas fa-times"></i> Reject & Rework
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--gray-200); display: flex; gap: 1rem; justify-content: flex-end;">
+                            <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+                            <button class="btn btn-primary" onclick="closeModal(); openUpdateModal(${c.id});">
+                                <i class="fas fa-edit"></i> Manual Update
+                            </button>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                content.innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-circle alert-icon"></i>
+                        Failed to load complaint details.
+                    </div>
+                `;
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        function openUpdateModal(id) {
+            const complaint = allComplaints.find(c => c.id === id);
+            if (!complaint) {
+                // Fetch if not in cache
+                apiRequest(`/api/admin/complaints/${id}`).then(({ data }) => {
+                    populateUpdateModal(data.complaint);
+                });
+            } else {
+                populateUpdateModal(complaint);
+            }
+        }
+
+        function populateUpdateModal(complaint) {
+            document.getElementById('updateComplaintId').value = complaint.id;
+            document.getElementById('updateStatus').value = complaint.status;
+            document.getElementById('updateDays').value = complaint.resolution_days || '';
+            document.getElementById('updateMessage').value = '';
+            document.getElementById('updateModal').classList.add('active');
+        }
+
+        function closeUpdateModal() {
+            document.getElementById('updateModal').classList.remove('active');
+        }
+
+        async function submitUpdate() {
+            const id = document.getElementById('updateComplaintId').value;
+            const status = document.getElementById('updateStatus').value;
+            const days = document.getElementById('updateDays').value;
+            const message = document.getElementById('updateMessage').value;
+
+            try {
+                const { response, data } = await apiRequest(`/api/admin/complaints/${id}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({
+                        status: status,
+                        resolution_days: days ? parseInt(days) : null,
+                        admin_response: message || null
+                    })
+                });
+
+                if (response.ok) {
+                    closeUpdateModal();
+                    showToast('Complaint updated successfully! Email sent to citizen.', 'success');
+                    loadDashboardStats();
+                    loadHighPriorityComplaints();
+                    if (document.getElementById('complaintsView').style.display !== 'none') {
+                        loadAllComplaints();
+                    }
+                } else {
+                    showToast(data.error || 'Update failed', 'danger');
+                }
+            } catch (error) {
+                showToast('Connection error', 'danger');
+            }
+        }
+
+        async function handleAssign(complaintId) {
+            const labourName = document.getElementById('labourNameInput').value;
+            const deadlineDays = document.getElementById('deadlineInput').value;
+
+            if (!labourName) {
+                showToast('Please enter worker name', 'danger');
+                return;
+            }
+
+            try {
+                const { response, data } = await apiRequest('/api/admin/assign-labour', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        complaint_id: complaintId,
+                        labour_name: labourName,
+                        deadline_days: parseInt(deadlineDays)
+                    })
+                });
+
+                if (response.ok) {
+                    showToast('Work assigned successfully!', 'success');
+                    closeModal();
+                    loadAllComplaints();
+                    loadDashboardStats();
+                } else {
+                    showToast(data.error || 'Assignment failed', 'danger');
+                }
+            } catch (error) {
+                showToast('Connection error', 'danger');
+            }
+        }
+
+        async function handleVerify(complaintId, action) {
+            const notes = document.getElementById('verifyNotes').value;
+
+            if (action === 'Rejected' && !notes) {
+                showToast('Please provide a reason for rejection', 'danger');
+                return;
+            }
+
+            try {
+                const { response, data } = await apiRequest('/api/admin/verify-work', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        complaint_id: complaintId,
+                        action: action,
+                        notes: notes
+                    })
+                });
+
+                if (response.ok) {
+                    showToast(action === 'Approved' ? 'Work approved and resolved!' : 'Work rejected. Notified worker.', 'success');
+                    closeModal();
+                    loadAllComplaints();
+                    loadDashboardStats();
+                } else {
+                    showToast(data.error || 'Verification failed', 'danger');
+                }
+            } catch (error) {
+                showToast('Connection error', 'danger');
+            }
+        }
+
+        // Close modals on outside click
+        document.querySelectorAll('.modal-overlay').forEach(modal => {
+            modal.addEventListener('click', function (e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

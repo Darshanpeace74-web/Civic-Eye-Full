@@ -1,0 +1,48 @@
+============================================================
+SENT AT: 2026-02-05T22:18:05.046842
+TO: darshanpeace74@gmaill.com
+SUBJECT: Civic Eye: Complaint #1 Received Successfully
+------------------------------------------------------------
+Dear dheeran,
+
+Thank you for reporting a civic issue through Civic Eye.
+
+Your complaint has been registered with the following details:
+- Complaint ID: #1
+- Category: Road
+- AI Priority Level: MEDIUM
+
+Current Status: Submitted
+
+Our team will review your complaint and take appropriate action. You will receive email updates as the status changes.
+
+Track your complaint status anytime at: [Civic Eye Portal]
+
+Best regards,
+Civic Eye Team
+============================================================
+
+============================================================
+SENT AT: 2026-02-05T23:19:45.733251
+TO: darshanpeace74@gmaill.com
+SUBJECT: Civic Eye: Complaint #2 Received Successfully
+------------------------------------------------------------
+Dear dheeran,
+
+Thank you for reporting a civic issue through Civic Eye.
+
+Your complaint has been registered with the following details:
+- Complaint ID: #2
+- Category: Road
+- AI Priority Level: MEDIUM
+
+Current Status: Submitted
+
+Our team will review your complaint and take appropriate action. You will receive email updates as the status changes.
+
+Track your complaint status anytime at: [Civic Eye Portal]
+
+Best regards,
+Civic Eye Team
+============================================================
+
